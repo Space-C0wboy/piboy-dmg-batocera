@@ -91,6 +91,16 @@ KEY_BTN_MAP = {
     ecodes.BTN_TL: ecodes.KEY_LEFTSHIFT,     # L -> Shift (queue / add to selection)
     ecodes.BTN_TR: ecodes.KEY_LEFTCTRL,      # R -> Ctrl (select all of type)
 }
+# Batocera 44's driver has no BTN_C/BTN_Z: Z and C report as TL/TR and the
+# rear shoulders as TL2/TR2. Chosen in find_controller().
+KEY_BTN_MAP_44 = {
+    ecodes.BTN_NORTH: ecodes.KEY_A,
+    ecodes.BTN_WEST: ecodes.KEY_S,
+    ecodes.BTN_TR: ecodes.KEY_H,             # C
+    ecodes.BTN_TL: ecodes.KEY_ENTER,         # Z
+    ecodes.BTN_TL2: ecodes.KEY_LEFTSHIFT,    # L
+    ecodes.BTN_TR2: ecodes.KEY_LEFTCTRL,     # R
+}
 SC_KEYS = list(KEY_BTN_MAP.values())
 
 # Press these two together to close the file manager (no keyboard to alt-F4).
@@ -118,6 +128,8 @@ def find_controller():
         except OSError:
             continue
         if any(n in d.name for n in CONTROLLER_NAMES):
+            if d.name == "PiBoy DMG Controller" and ecodes.BTN_C not in d.capabilities().get(ecodes.EV_KEY, []):
+                KEY_BTN_MAP.clear(); KEY_BTN_MAP.update(KEY_BTN_MAP_44)
             return d
     return None
 

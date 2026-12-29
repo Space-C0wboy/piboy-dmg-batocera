@@ -65,8 +65,12 @@ export SDL_AUDIODRIVER=pipewire
 # GUID (bus 0x15, ids 1/1/0x100), so only the mapping of the pad present is set.
 if grep -qx 'Experimental Pi Controller' /sys/class/input/event*/device/name 2>/dev/null; then
   export SDL_GAMECONTROLLERCONFIG="15000000010000000100000000010000,Experimental Pi Controller,platform:Linux,a:b0,b:b1,x:b2,y:b3,back:b8,start:b9,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,leftstick:b10,rightstick:b11,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a2,righty:a3,"
-else
+elif python3 /userdata/system/piboy-pad-mapping.py --has-code 306 'PiBoy DMG Controller' 2>/dev/null; then
   export SDL_GAMECONTROLLERCONFIG="15000000010000000100000000010000,PiBoy DMG Controller,platform:Linux,a:b5,b:b6,x:b8,y:b9,back:b13,start:b14,leftshoulder:b11,rightshoulder:b12,rightstick:b10,guide:b7,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,"
+else
+  # Batocera 44's driver: 11 buttons, no BTN_C/BTN_Z. Z and C are b4/b5, the
+  # rear shoulders b6/b7, the stick click (quit) b10.
+  export SDL_GAMECONTROLLERCONFIG="15000000010000000100000000010000,PiBoy DMG Controller,platform:Linux,a:b0,b:b1,x:b2,y:b3,rightstick:b4,guide:b5,leftshoulder:b6,rightshoulder:b7,back:b8,start:b9,leftstick:b10,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,"
 fi
 
 # --- Force the real speaker/jack as the pipewire default sink ---------------

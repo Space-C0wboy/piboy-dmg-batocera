@@ -90,7 +90,7 @@ def main():
 
     while time.monotonic() < end:
         try:
-            data, _ = rx.recvfrom(4096)
+            data, sender = rx.recvfrom(4096)
         except socket.timeout:
             continue
         except OSError:
@@ -120,9 +120,14 @@ def main():
             log('warning: %s is known to be too slow on %s' % (core, board))
             notify('%s may be too slow on this console' % core)
 
+        # Join whoever sent the announcement, not the address it claims.
+        try:
+            port = int(room.get('port'))
+        except (TypeError, ValueError):
+            continue
         log('joining: %s / %s / core=%s / %s:%s'
-            % (system, game, core, room.get('ip'), room.get('port')))
-        print('%s\t%s\t%s\t%s\t%s' % (system, rom, core, room.get('ip'), room.get('port')))
+            % (system, game, core, sender[0], port))
+        print('%s\t%s\t%s\t%s\t%s' % (system, rom, core, sender[0], port))
         return 0
 
     if last_refusal:

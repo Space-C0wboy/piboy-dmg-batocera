@@ -26,6 +26,10 @@ case "$1" in
 	start)
 		# Not on a PiBoy XRS: its user-space driver owns the MCU pins.
 		[ -f /boot/xpi-user/enabled ] || modprobe xpi_gamecon 2>/dev/null
+		# RetroArch's command port has no password and listens on every
+		# interface; only this console's own daemon needs it.
+		iptables -C INPUT -p udp --dport 55355 ! -i lo -j DROP 2>/dev/null ||
+			iptables -I INPUT -p udp --dport 55355 ! -i lo -j DROP 2>/dev/null
 		if [ ! -f "$PIDFILE" ] || ! kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
 			# Keep the previous run's log: it holds the shutdown
 			# reason, which is exactly what post-mortems need (the

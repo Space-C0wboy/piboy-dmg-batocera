@@ -85,6 +85,8 @@ for d in /sys/class/input/event*; do
 		*) continue ;;
 	esac
 	PAD=/dev/input/$(basename "$d")
+	# Batocera 44's DMG driver declares 11 buttons (no BTN_C/BTN_Z), 43.1's 20.
+	[ "$PAD_NAME" = "PiBoy DMG Controller" ] && ! python3 /userdata/system/piboy-pad-mapping.py --has-code 306 "$PAD_NAME" 2>/dev/null && NB_BUTTONS=11
 	break
 done
 [ -n "$PAD" ] || log "PiBoy pad not found, launching without -p1devicepath"

@@ -2,6 +2,7 @@
 """Add the PiBoy pad mapping to es_input.cfg, numbered for the running driver.
 
 usage: pad-mapping.py <es_input.cfg> <mapping.xml>     (or --selftest)
+       pad-mapping.py --has-code <code> <device name>
 
 SDL numbers a joystick's buttons by ascending evdev code, so a button's id
 depends on which codes the kernel driver declares. Batocera 43's xpi_gamecon
@@ -105,4 +106,6 @@ def main(dst, src):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--has-code']:  # exit 0 when the named pad declares the code
+        sys.exit(0 if int(sys.argv[2]) in device_codes(sys.argv[3]) else 1)
     selftest() if sys.argv[1:] == ['--selftest'] else main(*sys.argv[1:3])

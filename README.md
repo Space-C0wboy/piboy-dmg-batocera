@@ -2,7 +2,7 @@
 
 Experimental Pi, the company behind the **PiBoy DMG**, has shut down, and the
 console was left stuck on old software images. This project makes the PiBoy DMG
-work properly on the **latest official Batocera (43.1)**, on a **Raspberry Pi 4B
+work properly on the **official Batocera (43.1 and 44)**, on a **Raspberry Pi 4B
 or 3B/3B+**, and adds a few mods for comfort.
 
 Nothing is recompiled in Batocera itself: the PiBoy kernel driver
@@ -148,9 +148,13 @@ Logs: `/userdata/system/piboy-dmgcontrol.log`, `piboy-osd/osd.log`,
   last release for the DMG and fixes reboot/shutdown issues; if yours is older,
   the firmware and Experimental Pi's updater are in [firmware/](firmware/).
 - **RetroArch network commands** are enabled (`global.retroarch.network_cmd_enable`,
-  UDP port 55355) for the save-before-shutdown feature. They are reachable from
-  your local network; set the key back to `false` in `batocera.conf` if you prefer.
-- **Tested** on Batocera 43.1 with a Pi 4B 8 GB and a Pi 3B. Some code comments
+  UDP port 55355) for the save-before-shutdown feature. The `piboy` service
+  blocks that port from the network; only the console itself can use it.
+- **Change the default password.** `root` / `linux` is known to everyone and
+  the console is on your network: turn on Main menu, System settings,
+  Security, and set your own.
+- **Tested** on Batocera 43.1 with a Pi 4B 8 GB and a Pi 3B, and on Batocera 44
+  with a DMG on a Pi 4B 8 GB (M8, StarCraft and netplay untested there). Some code comments
   are still in French; user-facing text is in English.
 - **PiBoy XRS**: Batocera's kernel driver only speaks the DMG's protocol, so an
   XRS gets no controls. The installer detects which console it runs on: on an

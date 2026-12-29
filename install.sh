@@ -208,6 +208,8 @@ for f in piboy-dmgcontrol.py piboy-mouse.py piboy-led.sh wifi-watchdog.sh; do
 	cp "$HERE/system/$f" "$SYS/$f"
 done
 chmod +x "$SYS/piboy-led.sh" "$SYS/wifi-watchdog.sh"
+# The M8 and netplay launchers ask it which button layout the driver has.
+cp "$HERE/es/pad-mapping.py" "$SYS/piboy-pad-mapping.py"
 # Settings are yours once installed: never overwrite an existing file, only
 # add keys that a newer version introduced.
 for f in piboy-fan.conf piboy-led.conf piboy-power.conf piboy-osd.conf; do
@@ -273,7 +275,8 @@ dst = os.path.join(os.environ['ESCFG'], 'es_systems_custom.cfg')
 stock = '/usr/share/emulationstation/es_systems.cfg'
 if os.path.exists(dst) and '<system>' in open(dst, encoding='utf-8').read():
     base = open(dst, encoding='utf-8').read()
-    shutil.copy2(dst, dst + '.before-piboy')
+    if not os.path.exists(dst + '.before-piboy'):  # keep the first, original one
+        shutil.copy2(dst, dst + '.before-piboy')
 else:
     base = open(stock, encoding='utf-8').read()
 added = []
@@ -300,7 +303,7 @@ PY
 # yours with the same name is kept aside, under a name it does not play.
 if [ "$WITH_INTRO" = 1 ]; then
 	mkdir -p /userdata/splash
-	if [ -f /userdata/splash/splash.mp4 ] && ! cmp -s "$HERE/intro/splash.mp4" /userdata/splash/splash.mp4; then
+	if [ -f /userdata/splash/splash.mp4 ] && [ ! -e /userdata/splash/splash.mp4.before-piboy ] && ! cmp -s "$HERE/intro/splash.mp4" /userdata/splash/splash.mp4; then
 		mv /userdata/splash/splash.mp4 /userdata/splash/splash.mp4.before-piboy
 		echo "  your splash.mp4 was kept as /userdata/splash/splash.mp4.before-piboy"
 	fi
@@ -348,7 +351,8 @@ elif [ "$WITH_WINE" = 1 ]; then
 fi
 chmod +x /userdata/roms/ports/*.sh 2>/dev/null
 
-# RetroArch network commands (local UDP port 55355): used to save the running
+# RetroArch network commands (UDP port 55355, closed to the network by the
+# piboy service): used to save the running
 # game before a power-switch or empty-battery shutdown, and for messages.
 if [ -z "$(batocera-settings-get global.retroarch.network_cmd_enable 2>/dev/null)" ]; then
 	batocera-settings-set global.retroarch.network_cmd_enable true 2>/dev/null
