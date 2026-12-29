@@ -187,7 +187,13 @@ case "$1" in
 		if [ -d "$XPI" ] && [ -e /tmp/shutdown.please ]; then
 			sync
 			# with the slider off the MCU cuts power on flags=0, before init's umount
-			mount -o remount,ro /userdata 2>/dev/null
+			# the daemon (waiting on poweroff) and the OSD still hold logs open
+			sync
+			fuser -km /userdata >/dev/null 2>&1
+			sleep 2
+			mount -o remount,ro /userdata 2>/dev/null ||
+				{ date; echo "remount-ro failed"; fuser -m /userdata; } >/userdata/system/logs/piboy-stop.log 2>&1
+			sync
 			echo 0 >"$XPI/flags" 2>/dev/null
 		elif [ -d "$XPI" ]; then
 			# Reboot (or a bare shell reboot/poweroff): 129 = display on +
