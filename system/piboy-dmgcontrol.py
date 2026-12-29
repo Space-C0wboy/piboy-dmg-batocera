@@ -1104,9 +1104,11 @@ def shutdown(reason):
     # The boot hook reads this as "real shutdown"; without it its stop case
     # rewrites flags to 129 (screen on, power kept for 60 s) after us.
     write_str("/tmp/shutdown.please", "")
-    write_str(os.path.join(XPI, "flags"), "0")
+    # flags=0 is left to the boot hook's stop case, after /userdata goes
+    # read-only: with the slider off the MCU cuts the rail the moment it is 0.
     subprocess.run(["poweroff"])
     time.sleep(30)
+    write_str(os.path.join(XPI, "flags"), "0")  # rcK never reached the hook
 
 
 def grab_power_switch():

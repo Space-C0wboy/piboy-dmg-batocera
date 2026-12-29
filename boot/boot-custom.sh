@@ -157,6 +157,7 @@ case "$1" in
 			touch "$XRUN/stop"
 			if [ -e /tmp/shutdown.please ] || [ -e "$XRUN/poweroff" ]; then
 				sync
+				mount -o remount,ro /userdata 2>/dev/null
 				echo 0 >"$XRUN/flags"
 			else
 				echo 129 >"$XRUN/flags"
@@ -185,6 +186,8 @@ case "$1" in
 		# daemon's charge-hold mode covers the low-battery case.
 		if [ -d "$XPI" ] && [ -e /tmp/shutdown.please ]; then
 			sync
+			# with the slider off the MCU cuts power on flags=0, before init's umount
+			mount -o remount,ro /userdata 2>/dev/null
 			echo 0 >"$XPI/flags" 2>/dev/null
 		elif [ -d "$XPI" ]; then
 			# Reboot (or a bare shell reboot/poweroff): 129 = display on +
