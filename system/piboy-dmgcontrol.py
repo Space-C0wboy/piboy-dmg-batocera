@@ -332,7 +332,7 @@ def load_fan_config():
                     pairs.append((int(t), max(0, min(255, int(d)))))
                 if pairs:
                     custom_curve = sorted(pairs)
-    except (OSError, KeyError, ValueError) as e:
+    except (OSError, KeyError, ValueError, configparser.Error) as e:
         log("fan config unreadable (%s), using '%s'" % (e, FAN_DEFAULT_PROFILE))
         profile = FAN_DEFAULT_PROFILE
 
@@ -1101,9 +1101,30 @@ def shutdown(reason):
         # Tells the user-space driver and the boot hook that this is a real
         # poweroff: keep flags=0, and do not start a shutdown of its own.
         write_str(os.path.join(XPI, "poweroff"), "")
+    # The boot hook reads this as "real shutdown"; without it its stop case
+    # rewrites flags to 129 (screen on, power kept for 60 s) after us.
+    write_str("/tmp/shutdown.please", "")
     write_str(os.path.join(XPI, "flags"), "0")
     subprocess.run(["poweroff"])
     time.sleep(30)
+
+
+def grab_power_switch():
+    """Batocera 44's driver also reports the slider as KEY_POWER, which
+    triggerhappy turns into batocera-shutdown: that would race shutdown()
+    and skip the save state. Grabbing the device keeps the key to us."""
+    import fcntl, glob
+    for name in glob.glob("/sys/class/input/event*/device/name"):
+        try:
+            if open(name).read().strip() != "PiBoy Power switch":
+                continue
+            f = open("/dev/input/" + name.split("/")[4], "rb")
+            fcntl.ioctl(f, 0x40044590, 1)  # EVIOCGRAB
+            log("power switch: KEY_POWER grabbed (%s)" % f.name)
+            return f
+        except OSError as e:
+            log("power switch: could not grab KEY_POWER (%s)" % e)
+    return None
 
 
 # ------------------------------------------------------------------ main ----
@@ -1125,6 +1146,7 @@ def main():
         # handling only while no daemon claims them: this pid is the claim.
         write_str(os.path.join(XPI, "managed"), "%d" % os.getpid())
 
+    switch_grab = grab_power_switch()  # held until the daemon exits
     fan_profile, fan_idle, fan_curve = load_fan_config()
     fan_conf_mtime = _mtime(FAN_CONF_PATH)
     led_mode, led_red, led_green = load_led_config()

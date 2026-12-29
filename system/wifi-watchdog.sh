@@ -70,6 +70,10 @@ while true; do
 		[ $failures -gt 0 ] && echo "$(date '+%F %T') gateway reachable again"
 		failures=0
 	else
+		# Wi-Fi off or out of range: nothing to repair, and restarting connman
+		# every round would only drain the battery. Recovery is for a link
+		# that is associated but dead.
+		if ! associated; then failures=0; sleep "$PERIOD"; continue; fi
 		failures=$((failures + 1))
 		if associated; then
 			state="associated but gateway unreachable (zombie link?)"
