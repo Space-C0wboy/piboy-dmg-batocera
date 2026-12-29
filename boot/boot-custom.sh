@@ -35,6 +35,19 @@ XRUN=/run/xpi_gamecon
 
 case "$1" in
 	start)
+		# Wi-Fi typed into batocera-boot.conf by hand: copy it into the master
+		# batocera.conf once /userdata is up, or S65values4boot wipes it from
+		# the boot file at the next shutdown (the master still says disabled).
+		(
+			B=/boot/batocera-boot.conf; M=/userdata/system/batocera.conf
+			[ "$(batocera-settings-get -f $B wifi.enabled)" = 1 ] || exit 0
+			i=0; while [ ! -f $M ] && [ $i -lt 120 ]; do sleep 1; i=$((i + 1)); done
+			[ -f $M ] && [ "$(batocera-settings-get -f $M wifi.enabled)" != 1 ] || exit 0
+			for k in wifi.ssid wifi.key wifi.enabled; do
+				batocera-settings-set -f $M $k "$(batocera-settings-get -f $B $k)"
+			done
+		) </dev/null >/dev/null 2>&1 &
+
 		# Custom boot branding. Must run before S03system-splash, which
 		# displays boot-logo-<fb0 virtual_size>.png with fbv. The images
 		# cannot live on /userdata: that is not mounted until S11, long

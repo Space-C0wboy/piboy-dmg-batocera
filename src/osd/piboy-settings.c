@@ -333,7 +333,7 @@ static int open_pad(void){
         char path[80]; snprintf(path,sizeof path,"/dev/input/%s",e->d_name);
         int f=open(path,O_RDONLY|O_NONBLOCK); if(f<0) continue;
         char name[128]={0}; if(ioctl(f,EVIOCGNAME(sizeof name),name)>=0 &&
-           (strstr(name,"PiBoy") || !strcmp(name,"Experimental Pi Controller"))){ strcpy(best,path); close(f); break; }
+           (!strcmp(name,"PiBoy DMG Controller") || !strcmp(name,"Experimental Pi Controller"))){ strcpy(best,path); close(f); break; }
         close(f);
     }
     closedir(d);

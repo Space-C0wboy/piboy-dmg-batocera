@@ -1,5 +1,5 @@
 #!/bin/sh
-# PiBoy DMG layer for stock Batocera (tested on 43.1, Raspberry Pi 4B and 3B).
+# PiBoy DMG layer for stock Batocera (tested on 43.1 and 44, Raspberry Pi 4B and 3B).
 # Also runs on a PiBoy XRS: the installer tells the two apart from the frames
 # the controller chip sends, and on an XRS sets up the user-space driver in
 # xpi-user/ (Batocera's kernel driver only speaks the DMG's protocol).
@@ -260,39 +260,8 @@ chmod +x "$ESCFG"/scripts/*/*.sh
 # PiBoy pad mapping, so ES does not ask to configure it on first boot.
 PADXML=piboy-input.xml
 [ "$MODEL" = xrs ] && PADXML=piboy-xrs-input.xml
-HERE="$HERE" ESCFG="$ESCFG" PADXML="$PADXML" python3 - <<'PY'
-import os, xml.etree.ElementTree as ET
-dst = os.path.join(os.environ['ESCFG'], 'es_input.cfg')
-new = ET.fromstring(open(os.path.join(os.environ['HERE'], 'es', os.environ['PADXML']), encoding='utf-8').read())
-if os.path.exists(dst):
-    tree = ET.parse(dst); root = tree.getroot()
-else:
-    root = ET.Element('inputList'); tree = ET.ElementTree(root)
-# Both PiBoy pads have the same GUID: match the name too.
-mine = [c for c in root.findall('inputConfig')
-        if c.get('deviceGUID') == new.get('deviceGUID') and c.get('deviceName') == new.get('deviceName')]
-# xpi_user.py before 2026-09-30 reported the XRS's Select as START and Start
-# as SELECT: a mapping made with it has select on code 315. Swap it back.
-fixed = 0
-for c in mine:
-    if c.get('deviceName') != 'Experimental Pi Controller':
-        continue
-    sel = [i for i in c.findall('input') if i.get('name') == 'select']
-    if sel and sel[0].get('code') == '315':
-        for i in c.findall('input'):
-            if i.get('code') in ('314', '315'):
-                i.set('code', '315' if i.get('code') == '314' else '314')
-                i.set('id', '9' if i.get('code') == '315' else '8')
-        fixed = 1
-if fixed:
-    tree.write(dst, encoding='utf-8', xml_declaration=True)
-    print('  pad mapping: Select and Start swapped back (older xpi-user driver)')
-elif mine:
-    print('  pad mapping already present')
-else:
-    root.append(new); tree.write(dst, encoding='utf-8', xml_declaration=True)
-    print('  pad mapping added')
-PY
+# The button ids are read from the driver, they differ between Batocera 43 and 44.
+python3 "$HERE/es/pad-mapping.py" "$ESCFG/es_input.cfg" "$HERE/es/$PADXML"
 
 # es_systems_custom.cfg REPLACES the system list on Batocera 43, it does not
 # extend it: it must hold the full stock list plus our systems.

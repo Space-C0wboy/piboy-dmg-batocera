@@ -86,6 +86,12 @@ for the Pi 4, `bcm2837` for the Pi 3).
    wifi.ssid=YourNetworkName
    wifi.key=YourPassword
    ```
+
+   Batocera forgets Wi-Fi set this way at the first shutdown (it rewrites
+   these lines from its own settings file, where Wi-Fi is still off). Once the
+   installer has run, its boot hook copies them into that file, so put the
+   card back in the PC and type the three lines once more if the console came
+   back without network after the installer's reboot.
 4. **Copy** this repository to the console's network share, for example
    `\\BATOCERA\share\piboy` from Windows (`smb://batocera/share` on macOS),
    which is `/userdata/piboy` on the console.

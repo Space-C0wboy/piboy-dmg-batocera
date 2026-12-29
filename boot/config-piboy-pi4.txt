@@ -7,7 +7,7 @@
 #   2. paste this whole block at the END of the file, after the last [all].
 # Without this block the internal 640x480 DPI screen stays black.
 
-[rpi4]
+[pi4]
 dtoverlay=vc4-fkms-v3d-pi4
 max_framebuffers=2
 extra_transpose_buffer=2
